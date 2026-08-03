@@ -14,4 +14,7 @@ if file_uploader is not None:
     file_size = file_uploader.size/1024
 
     st.subheader(f"File Name: {file_name}")
-    st.write(f"File Type: {file_type}, File Size: {file_size}")
+    st.write(f"File Type: {file_type}, File Size: {file_size:.2f} KB")
+
+    text = file_uploader.getvalue().decode("utf-8")
+    st.write(text)
