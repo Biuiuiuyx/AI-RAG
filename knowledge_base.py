@@ -21,7 +21,7 @@ def check_md5(md5_str: str) -> bool:
 
 def save_md5(md5_str: str) -> None:
     """Saves the md5sum of the input file to disk."""
-    with open(config.md5_path, 'w',encoding='utf-8') as f:
+    with open(config.md5_path, 'a',encoding='utf-8') as f:
         f.write(md5_str + "\n")
         f.close()
 
@@ -40,7 +40,7 @@ class KnowledgeBaseService(object):
         os.makedirs(config.persist_directory, exist_ok=True)
         self.chroma = Chroma(
             collection_name=config.collection_name,
-            embedding_function=DashScopeEmbeddings(model="text-embedding-v4"),
+            embedding_function=DashScopeEmbeddings(model=config.model),
             persist_directory=config.persist_directory,
         )
         self.spliter = RecursiveCharacterTextSplitter(
