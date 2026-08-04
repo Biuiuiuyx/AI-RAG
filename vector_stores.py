@@ -18,6 +18,6 @@ class VectorStoreService(object):
 if __name__ == '__main__':
     from langchain_community.embeddings import DashScopeEmbeddings
 
-    retriever = VectorStoreService(DashScopeEmbeddings(model=config.model)).get_retriever()
+    retriever = VectorStoreService(DashScopeEmbeddings(model=config.embedding_model)).get_retriever()
     res = retriever.invoke("体重180斤，推荐什么尺码")
     print(res)

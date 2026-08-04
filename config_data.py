@@ -1,4 +1,5 @@
-model="text-embedding-v4"
+embedding_model= "text-embedding-v4"
+chat_model = "qwen3.7-plus"
 
 md5_path = "./md5.txt"
 
