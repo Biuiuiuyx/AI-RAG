@@ -13,3 +13,9 @@ separators=["\n\n","\n",".","!","?","。 ","! ","? "," ",""]
 max_split_num = 1000
 
 similarity_threshold = 1
+
+session_config = {
+    "configurable": {
+        "session_id": "user_001"
+    }
+}

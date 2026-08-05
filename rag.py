@@ -80,7 +80,7 @@ if __name__ == "__main__":
             "session_id":"user_001"
         }
     }
-    res = RagService().chain.invoke({"input": "牛仔材质保养建议？"}, session_config)
+    res = RagService().chain.invoke({"input": "身高175体重150斤，推荐尺码？"}, session_config)
     print(res)
 
     # session_config = {"configurable": {"session_id": "user_001"}}
