@@ -1,3 +1,4 @@
+base_url="https://ws-tyiismxfr22a50aw.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 embedding_model= "text-embedding-v4"
 chat_model = "qwen3.7-plus"
 

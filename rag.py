@@ -1,12 +1,19 @@
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough
+from langchain_core.runnables import RunnablePassthrough, RunnableWithMessageHistory, RunnableLambda
 from vector_stores import VectorStoreService
 from langchain_community.embeddings import DashScopeEmbeddings
 import config_data as config
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_community.chat_models.tongyi import ChatTongyi
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_openai import ChatOpenAI
+import os
+from file_history_store import get_history
 
+def print_prompt(prompt):
+    print("="*20)
+    print(prompt.to_string())
+    print("="*20)
+    return prompt
 
 class RagService:
     def __init__(self):
@@ -19,14 +26,31 @@ class RagService:
             [
                 ("system", "以提供的资料为参考"
                            "简洁专业地回答问题。参考资料：{context}"),
+                ("system", "并且提供用户历史记录如下："),
+                MessagesPlaceholder("history"),
                 ("user", "请回答：{input}")
             ]
         )
-        self.chat_model = ChatTongyi(model=config.chat_model)
+        self.chat_model = ChatOpenAI(
+            model=config.chat_model,
+            base_url=config.base_url,
+            streaming=True,
+            # api_key=os.getenv("OPENAI_API_KEY"),
+        )
         self.chain = self.__get_chain()
 
     def __get_chain(self):
         retriever = self.vector_service.get_retriever()
+
+        def format_for_retriever(value):
+            return value["input"]
+
+        def format_for_prompt_template(value):
+            res = {}
+            res["input"] = value["input"]["input"]
+            res["history"] = value["input"]["history"]
+            res["context"] = value["context"]
+            return res
 
         def format_document(docs: list[Document]):
             if not docs:
@@ -38,12 +62,31 @@ class RagService:
         chain = (
             {
                 "input": RunnablePassthrough(),
-                "context": retriever | format_document
-            } | self.prompt_template | self.chat_model | StrOutputParser()
+                "context": RunnableLambda(format_for_retriever) | retriever | format_document
+            } | RunnableLambda(format_for_prompt_template) | self.prompt_template | print_prompt | self.chat_model | StrOutputParser()
         )
-        return chain
+        conversation_chain = RunnableWithMessageHistory(
+            chain,
+            get_history,
+            input_messages_key="input",
+            history_messages_key="history",
+        )
+        return conversation_chain
 
 
 if __name__ == "__main__":
-    res = RagService().chain.invoke("体重180斤，尺码推荐")
+    session_config = {
+        "configurable":{
+            "session_id":"user_001"
+        }
+    }
+    res = RagService().chain.invoke({"input": "牛仔材质保养建议？"}, session_config)
     print(res)
+
+    # session_config = {"configurable": {"session_id": "user_001"}}
+    # chain = RagService().chain
+    #
+    # # 流式调用，逐块打印
+    # for chunk in chain.stream({"input": "牛仔材质保养建议？"}, config=session_config):
+    #     print(chunk, end="", flush=True)
+    # print()  # 最后换行
