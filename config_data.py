@@ -12,7 +12,7 @@ chunk_overlap=100
 separators=["\n\n","\n",".","!","?","。 ","! ","? "," ",""]
 max_split_num = 1000
 
-similarity_threshold = 1
+similarity_threshold = 10
 
 session_config = {
     "configurable": {
