@@ -37,13 +37,33 @@ class RagService:
             streaming=True,
             # api_key=os.getenv("OPENAI_API_KEY"),
         )
+
+        self.prompt_rewrite = ChatPromptTemplate.from_messages(
+            [
+                ("system","你是一个查询改写助手。根据对话历史，将用户的最新问题改写为更具体、更详细的新问题。"
+                          "如果用户的问题已经很具体、很详细，则直接返回原问题。"
+                          "只返回改写后的问题，不要返回其他内容。"),
+                MessagesPlaceholder("history"),
+                ("user", "{input}")
+            ]
+        )
+
+        self.rewrite_chain = self.prompt_rewrite | self.chat_model | StrOutputParser()
+
         self.chain = self.__get_chain()
 
     def __get_chain(self):
         retriever = self.vector_service.get_retriever()
 
         def format_for_retriever(value):
-            return value["input"]
+            query = value["input"]
+            history = value.get("history", [])
+            if history:
+                rewritten_query = self.rewrite_chain.invoke({"input": query, "history": history})
+                print(f"Original Query: {query}")
+                print(f"Rewritten Query: {rewritten_query}")
+                return rewritten_query
+            return query
 
         def format_for_prompt_template(value):
             res = {}
