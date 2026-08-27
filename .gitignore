@@ -16,3 +16,6 @@ __pycache__/
 # 向量数据库
 chroma_db/
 *.db
+
+chat_history/
+.idea/
